@@ -1,0 +1,33 @@
+name: Sync Page
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/sync-page.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch page
+        run: |
+          curl -fsSL "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Tu1vbhcK7ofi5RxOB7Cctzson9f" -o index.html
+          head -c 40 index.html
+          echo
+          wc -c index.html
+      - name: Commit
+        run: |
+          git config user.name "page-sync-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add index.html
+          if git diff --cached --quiet; then
+            echo "no change"
+          else
+            git commit -m "chore: 同步页面内容"
+            git push
+          fi
